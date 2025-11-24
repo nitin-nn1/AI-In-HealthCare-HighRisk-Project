@@ -10,7 +10,7 @@ function Header() {
           Prescription Recommendation System
         </Typography>
         <Typography variant="caption" sx={{ opacity: 0.8 }}>
-          Powered by GPT-4.5-mini
+          Powered by GPT-5-mini
         </Typography>
       </Toolbar>
     </AppBar>
