@@ -1,0 +1,13 @@
+# Exclude all .zip files
+**/*.zip
+
+# Exclude all .pyc files
+**/*.pyc
+
+# Exclude specific directories
+physionet.org/
+.vscode
+.vscode/**
+**/.env
+**/data/
+**/.claude
