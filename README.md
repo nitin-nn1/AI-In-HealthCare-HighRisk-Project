@@ -46,7 +46,7 @@ Prescription Recommendation LLM Based on Diagnosis
 
 ### Backend
 - **FastAPI** - Modern Python web framework
-- **Azure OpenAI** - GPT-4.5-mini model
+- **Azure OpenAI** - GPT-5-mini model
 - **Python 3.9+** - Programming language
 
 ### Frontend
@@ -59,7 +59,7 @@ Prescription Recommendation LLM Based on Diagnosis
 
 ```
 aihealth-highrisk/
-├── backend/              # FastAPI backend
+├── backend/             # FastAPI backend
 │   ├── main.py          # API routes and app configuration
 │   ├── azure_client.py  # Azure OpenAI integration
 │   ├── prompts.py       # LLM system prompts
@@ -131,21 +131,61 @@ Get these values from your Azure AI Foundry deployment.
 
 ## Features
 
+### Frontend Features
 - 💬 **Chat Interface** - Conversational UI similar to Claude
-- 🏥 **Symptom Analysis** - AI-powered symptom interpretation
-- 💊 **Prescription Recommendations** - Evidence-based medication suggestions
-- 📋 **Diagnosis Generation** - Potential diagnoses based on symptoms
-- ⚠️ **Safety Disclaimers** - Clear warnings about educational purpose
 - 📱 **Responsive Design** - Works on desktop and mobile
 - 🔄 **Conversation History** - Maintains context across messages
+- ⚠️ **Safety Disclaimers** - Clear warnings about educational purpose
+
+### AI/ML Features
+- 🧠 **Hybrid AI System** - Combines multiple ML/DL techniques
+- 🔍 **RAG (Retrieval-Augmented Generation)** - Retrieves similar cases from vector database
+- 🎯 **Neural Network Classifier** - Predicts diagnosis with confidence scores
+- 📊 **Semantic Embeddings** - Uses sentence-transformers for symptom understanding
+- 🤖 **LLM Synthesis** - GPT-5-mini generates final recommendations
+- 📚 **Synthetic Data Training** - ML models trained on AI-generated clinical cases
+
+### ML/DL Techniques Demonstrated
+- **Transfer Learning** - Pre-trained medical text embeddings
+- **Vector Similarity Search** - FAISS for nearest neighbor retrieval
+- **Deep Learning** - Multi-layer perceptron for classification
+- **Ensemble Methods** - Combining RAG + ML + LLM
+- **Synthetic Data Generation** - LLM-based training data creation
+
+## ML/DL Training Pipeline
+
+Before using the system, you need to train the ML models:
+
+```bash
+cd backend
+
+# Install ML dependencies
+pip install -r requirements.txt
+
+# Run complete training pipeline
+python train_pipeline.py
+```
+
+This will:
+1. **Generate synthetic clinical data** using GPT-5-mini
+2. **Build vector database** with FAISS for similarity search
+3. **Train neural network** classifier for diagnosis prediction
+4. **Save all models** for inference
+
+**Time estimate:** 10-30 minutes depending on dataset size
+
+See `backend/ML_ARCHITECTURE.md` for detailed architecture documentation.
 
 ## Usage
 
-1. Start both backend and frontend servers
-2. Open your browser to `http://localhost:5173`
-3. Type your symptoms in the chat input
-4. Receive AI-generated analysis, diagnosis, and prescription recommendations
-5. Continue the conversation to provide more details or ask questions
+1. Train ML models (see above) - **Required first time only**
+2. Start backend server: `cd backend && python main.py`
+3. Start frontend server: `cd frontend && npm run dev`
+4. Open browser to `http://localhost:5173`
+5. Type symptoms and receive:
+   - ML classifier predictions with confidence scores
+   - Similar cases from RAG retrieval
+   - LLM-generated comprehensive analysis
 
 ## Safety & Disclaimers
 
@@ -157,13 +197,38 @@ Get these values from your Azure AI Foundry deployment.
 
 - `GET /` - Root endpoint
 - `GET /health` - Health check
-- `POST /api/analyze-symptoms` - Analyze symptoms and get recommendations
+- `POST /api/analyze-symptoms` - **Hybrid system** (RAG + ML + LLM)
+- `POST /api/analyze-symptoms-simple` - LLM-only (for comparison)
+
+### ML/DL Architecture
+
+```
+User Symptoms → Embeddings → RAG Retrieval (FAISS)
+                ↓                     ↓
+         ML Classifier          Similar Cases
+                ↓                     ↓
+              Predictions → Enriched Context
+                                     ↓
+                                LLM Synthesis
+                                     ↓
+                         Final Recommendation
+```
+
+**Key Components:**
+- `data/generate_synthetic_data.py` - Synthetic data generation
+- `models/embedding_model.py` - Sentence-transformers embeddings
+- `models/vector_db.py` - FAISS vector database for RAG
+- `models/classifier.py` - PyTorch neural network classifier
+- `hybrid_inference.py` - Combines all components
+
+See `backend/ML_ARCHITECTURE.md` for detailed documentation.
 
 ### Adding New Features
 
-- **Backend**: Modify `prompts.py` to adjust LLM behavior
+- **ML Models**: Add new models in `models/` directory
+- **Training**: Modify `train_pipeline.py`
+- **Inference**: Update `hybrid_inference.py`
 - **Frontend**: Add new components in `src/components/`
-- **Styling**: Customize theme in `src/main.jsx`
 
 ## License
 

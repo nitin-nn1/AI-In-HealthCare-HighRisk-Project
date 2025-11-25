@@ -55,6 +55,7 @@ function ChatInterface() {
         diagnosis: response.diagnosis,
         prescriptions: response.prescriptions,
         disclaimer: response.disclaimer,
+        metadata: response.metadata || {},
         timestamp: new Date(),
       }
 

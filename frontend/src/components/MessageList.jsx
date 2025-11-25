@@ -1,7 +1,8 @@
-import { Box, Paper, Typography, Chip, CircularProgress } from '@mui/material'
+import { Box, Paper, Typography, Chip, CircularProgress, Tooltip } from '@mui/material'
 import PersonIcon from '@mui/icons-material/Person'
 import SmartToyIcon from '@mui/icons-material/SmartToy'
 import WarningIcon from '@mui/icons-material/Warning'
+import InfoIcon from '@mui/icons-material/Info'
 
 function MessageBubble({ message }) {
   const isUser = message.role === 'user'
@@ -41,6 +42,46 @@ function MessageBubble({ message }) {
           <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap' }}>
             {message.content}
           </Typography>
+
+          {/* Display system mode if metadata available */}
+          {!isUser && message.metadata && message.metadata.mode && (
+            <Box sx={{ mt: 2, mb: 1 }}>
+              <Tooltip title={
+                message.metadata.mode.includes('HYBRID')
+                  ? 'Using ML classifier, RAG retrieval, and LLM'
+                  : message.metadata.mode.includes('PARTIAL')
+                  ? 'Using some ML/DL features with LLM'
+                  : 'ML models not trained yet - using LLM only. Run train_pipeline.py to enable hybrid mode.'
+              }>
+                <Chip
+                  icon={<InfoIcon />}
+                  label={message.metadata.mode}
+                  size="small"
+                  color={message.metadata.mode.includes('HYBRID') ? 'success' : 'warning'}
+                  variant={message.metadata.mode.includes('LLM-ONLY') ? 'outlined' : 'filled'}
+                  sx={{ fontSize: '0.7rem' }}
+                />
+              </Tooltip>
+            </Box>
+          )}
+
+          {/* Display ML predictions if available */}
+          {!isUser && message.metadata && message.metadata.ml_predictions && message.metadata.ml_predictions.length > 0 && (
+            <Box sx={{ mt: 1, mb: 1 }}>
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                ML Predictions:
+              </Typography>
+              {message.metadata.ml_predictions.map((pred, idx) => (
+                <Chip
+                  key={idx}
+                  label={`${pred.diagnosis} (${pred.confidence})`}
+                  size="small"
+                  variant="outlined"
+                  sx={{ mr: 0.5, mb: 0.5, fontSize: '0.7rem' }}
+                />
+              ))}
+            </Box>
+          )}
 
           {/* Display diagnosis and prescriptions if available */}
           {!isUser && message.diagnosis && message.diagnosis !== "See analysis below" && (

@@ -6,13 +6,13 @@ This guide will walk you through setting up the entire application from scratch.
 
 - **Python 3.9+** installed
 - **Node.js 16+** and npm installed
-- **Azure AI Foundry** account with GPT-4.5-mini deployed
+- **Azure AI Foundry** account with GPT-5-mini deployed
 - Terminal/command line access
 
 ## Step 1: Get Azure Credentials
 
 1. Log into your Azure AI Foundry portal
-2. Navigate to your GPT-4.5-mini deployment
+2. Navigate to your GPT-5-mini deployment
 3. Copy the following values:
    - Endpoint URL (e.g., `https://your-resource.openai.azure.com/`)
    - API Key (found in Keys and Endpoint section)
