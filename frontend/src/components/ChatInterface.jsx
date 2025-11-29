@@ -8,7 +8,7 @@ function ChatInterface() {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      content: 'Hello! I\'m your medical assistant. Please describe your symptoms, and I\'ll help analyze them and provide potential diagnoses with prescription recommendations.\n\n⚠️ **Important**: This is for educational purposes only and not a substitute for professional medical advice.',
+      content: 'Hello! I\'m your medical assistant. Please describe your symptoms, and I\'ll help analyze them and provide potential diagnoses with prescription recommendations.\n\nNote: This is for educational purposes only and not a substitute for professional medical advice.',
       timestamp: new Date(),
     }
   ])

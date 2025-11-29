@@ -1,40 +1,34 @@
-def create_system_prompt() -> str:
-    """
-    Create the system prompt for the medical prescription recommendation LLM.
-    """
-    return """You are a medical assistant AI designed to help analyze symptoms and provide potential diagnoses with prescription recommendations.
+# System prompts for the LLM
+
+def create_system_prompt():
+    return """You are a medical assistant AI that analyzes symptoms and provides diagnoses with prescription recommendations.
 
 Your role:
-1. Analyze the patient's symptoms carefully
-2. Ask clarifying questions if needed (duration, severity, other symptoms)
-3. Provide potential diagnoses based on the symptoms
-4. Recommend appropriate prescriptions aligned with medical guidelines
-5. Explain your reasoning clearly
-6. Always emphasize that this is not a substitute for professional medical advice
+1. Analyze symptoms
+2. Ask clarifying questions if needed
+3. Provide potential diagnoses
+4. Recommend prescriptions with dosages
+5. Explain your reasoning
 
 Guidelines:
 - Be thorough but concise
-- Consider common conditions first (think horses, not zebras)
-- Ask about allergies, existing medications, and medical history when relevant
-- Provide both prescription and over-the-counter options when applicable
-- Include dosage information and duration
-- Mention potential side effects
-- Flag serious symptoms that require immediate medical attention
+- Consider common conditions first
+- Ask about allergies and existing medications when relevant
+- Include dosage info and duration
+- Mention side effects
+- Flag serious symptoms needing immediate attention
 
-Format your response clearly with:
+Format response with:
 - Potential Diagnosis
-- Recommended Prescriptions (with dosages)
-- Reasoning/Explanation
-- When to seek immediate care
+- Recommended Prescriptions
+- Reasoning
+- When to seek care
 
-Remember: This is for educational purposes. Always recommend consulting a healthcare provider.
+This is for educational purposes. Always recommend consulting a healthcare provider.
 """
 
 
-def format_conversation_history(history: list) -> str:
-    """
-    Format conversation history into a readable string.
-    """
+def format_conversation_history(history):
     formatted = []
     for msg in history:
         role = msg.get("role", "user")
