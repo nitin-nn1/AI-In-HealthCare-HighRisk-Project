@@ -10,7 +10,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import Dataset, DataLoader
-from data.generate_synthetic_data import load_synthetic_data
+from data.load_kaggle_data import load_training_data
 from models.embedding_model import MedicalEmbeddingModel
 
 
@@ -185,7 +185,7 @@ class DiagnosisPredictor:
 
 if __name__ == "__main__":
     print("Loading data...")
-    cases = load_synthetic_data()
+    cases = load_training_data()
 
     predictor = DiagnosisPredictor()
     predictor.train(cases, epochs=50)
@@ -193,7 +193,7 @@ if __name__ == "__main__":
 
     # test
     print("\nTesting predictions:")
-    test_symptoms = ["headache and fever", "chest pain", "stomach pain and nausea"]
+    test_symptoms = ["fever and cough", "difficulty breathing", "fatigue"]
     for s in test_symptoms:
         preds = predictor.predict(s, top_k=3)
         print(f"\n{s}:")

@@ -4,62 +4,64 @@ import asyncio
 import sys
 
 
-async def main():
+def main():
     print("=" * 60)
     print("ML TRAINING PIPELINE")
     print("=" * 60)
 
-    # Step 1: Generate data
-    print("\nStep 1: Generate synthetic data")
-    num_cases = input("How many cases? (default 100): ").strip()
-    num_cases = int(num_cases) if num_cases else 100
+    # Step 1: Load real data from Kaggle datasets
+    print("\nStep 1: Load training data from Kaggle datasets")
+    from data.load_kaggle_data import save_training_data, load_training_data
 
-    from data.generate_synthetic_data import generate_dataset
-    cases = await generate_dataset(num_cases=num_cases)
+    try:
+        cases = load_training_data()
+        print(f"Loaded existing data: {len(cases)} cases")
+    except FileNotFoundError:
+        print("Generating training data from Kaggle CSVs...")
+        cases = save_training_data()
 
     if not cases:
-        print("Failed to generate data")
+        print("No training data available")
         return
 
     # Step 2: Build vector DB
     print("\nStep 2: Build vector database")
-    from models.vector_db import build_vector_database
-    vector_db = build_vector_database(
-        data_file="synthetic_clinical_notes.json",
-        output_dir="vector_db"
-    )
+    from models.vector_db import MedicalVectorDB
+    from models.embedding_model import MedicalEmbeddingModel
 
-    # quick test
-    results = vector_db.search("headache and fever", k=2)
-    print(f"Test search found {len(results)} results")
+    embedding_model = MedicalEmbeddingModel()
+    vector_db = MedicalVectorDB(embedding_model)
+    vector_db.build_index(cases, save_path="vector_db")
+
+    # test
+    results = vector_db.search("fever and cough", k=2)
+    print(f"Test search: {results[0][0]['diagnosis']} (score: {results[0][1]:.3f})")
 
     # Step 3: Train classifier
     print("\nStep 3: Train classifier")
-    from data.generate_synthetic_data import load_synthetic_data
     from models.classifier import DiagnosisPredictor
 
-    cases = load_synthetic_data()
-    predictor = DiagnosisPredictor()
+    predictor = DiagnosisPredictor(embedding_model)
     predictor.train(cases, epochs=50, batch_size=32)
     predictor.save("trained_models")
 
     # test
-    preds = predictor.predict("headache with fever", top_k=3)
+    preds = predictor.predict("fever and fatigue", top_k=3)
     print(f"Test prediction: {preds[0][0]} ({preds[0][1]*100:.1f}%)")
 
     print("\n" + "=" * 60)
     print("TRAINING COMPLETE")
     print("=" * 60)
-    print("\nGenerated files:")
-    print("  - data/synthetic_clinical_notes.json")
+    print("\nFiles created:")
+    print("  - data/clinical_cases.json")
     print("  - vector_db/")
     print("  - trained_models/")
-    print("\nRun: python main.py to start the server")
+    print("\nRun: python main.py")
 
 
 if __name__ == "__main__":
     try:
-        asyncio.run(main())
+        main()
     except KeyboardInterrupt:
         print("\nInterrupted")
         sys.exit(1)

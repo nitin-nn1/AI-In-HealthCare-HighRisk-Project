@@ -13,6 +13,12 @@ Takes patient symptoms as input and provides:
 - Similar cases from training data
 - Prescription recommendations
 
+## Data Sources
+
+Training data from Kaggle:
+- Disease Symptoms and Patient Profile Dataset (symptoms -> diagnosis)
+- Drug Prescription to Disease Dataset (diagnosis -> drugs)
+
 ## Tech Stack
 
 **Backend:** FastAPI, Python, PyTorch, FAISS, Azure OpenAI (GPT-5-mini)
@@ -82,7 +88,9 @@ backend/
     embedding_model.py - Sentence transformers
     vector_db.py       - FAISS vector store
   data/
-    generate_synthetic_data.py
+    load_kaggle_data.py                          - Data loader
+    Disease_symptom_and_patient_profile_dataset.csv
+    drug_prescriptions_to_disease.csv
 
 frontend/
   src/

@@ -38,7 +38,7 @@ def main():
 
     # files
     print("\nML Files:")
-    ok &= check_file("data/synthetic_clinical_notes.json", "training data")
+    ok &= check_file("data/clinical_cases.json", "training data")
     ok &= check_file("vector_db/faiss_index.bin", "vector db")
     ok &= check_file("trained_models/classifier.pth", "classifier")
 

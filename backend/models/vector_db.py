@@ -5,7 +5,7 @@ import pickle
 import numpy as np
 import faiss
 from models.embedding_model import MedicalEmbeddingModel
-from data.generate_synthetic_data import load_synthetic_data
+from data.load_kaggle_data import load_training_data
 
 
 class MedicalVectorDB:
@@ -59,10 +59,10 @@ class MedicalVectorDB:
         print(f"Loaded index with {self.index.ntotal} vectors")
 
 
-def build_vector_database(data_file="synthetic_clinical_notes.json", output_dir="vector_db"):
+def build_vector_database(output_dir="vector_db"):
     print("\nBuilding vector database...")
 
-    cases = load_synthetic_data(data_file)
+    cases = load_training_data()
     print(f"Loaded {len(cases)} cases")
 
     embedding_model = MedicalEmbeddingModel()
