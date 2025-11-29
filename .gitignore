@@ -9,5 +9,4 @@ physionet.org/
 .vscode
 .vscode/**
 **/.env
-**/data/
 **/.claude
