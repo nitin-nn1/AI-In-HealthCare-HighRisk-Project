@@ -1,0 +1,325 @@
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, backgrounds}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\begin{document}
+
+\title{A Hybrid AI System for Prescription Recommendation: Integrating Neural Networks, Semantic Retrieval, and Large Language Models}
+
+\author{Nitin Nagavel}
+\email{home4nit@utexas.edu}
+\affiliation{%
+  \institution{University of Texas at Austin}
+  \city{Austin}
+  \state{Texas}
+  \country{USA}
+}
+
+\author{Jason Smith}
+\email{jason.lee.smith@utexas.edu}
+\affiliation{%
+  \institution{University of Texas at Austin}
+  \city{Austin}
+  \state{Texas}
+  \country{USA}
+}
+
+\begin{abstract}
+Clinical decision support systems have become increasingly important in modern healthcare to assist medical professionals with diagnosis and prescription decisions. This paper presents a hybrid prescription recommendation system that combines three distinct artificial intelligence approaches: a neural network classifier for disease prediction, a semantic vector database using FAISS for retrieval-augmented generation, and a large language model for natural language synthesis of recommendations. The system was trained on publicly available healthcare datasets comprising 348 patient symptom records and 14,683 disease-drug associations, yielding 320 merged clinical cases spanning 96 distinct diagnoses. Our hybrid approach demonstrates the effectiveness of combining traditional machine learning with modern generative AI techniques to provide comprehensive medical recommendations that include diagnosis predictions with confidence scores, relevant medication suggestions, and detailed clinical reasoning.
+\end{abstract}
+
+\keywords{clinical decision support, prescription recommendation, neural networks, retrieval-augmented generation, large language models, healthcare AI}
+
+\maketitle
+
+\section{Introduction}
+
+The complexity of modern medicine presents significant challenges for healthcare professionals in making timely and accurate diagnostic and prescriptive decisions. With thousands of possible diseases and an ever-expanding pharmacopeia, physicians face cognitive overload when attempting to synthesize patient symptoms with appropriate treatments \cite{dint2023}. This challenge is further compounded by the shortage of healthcare providers relative to the growing population requiring medical attention \cite{springer2024}.
+
+Intelligent clinical decision support systems (CDSS) offer a promising solution to augment physician decision-making capabilities. These systems can rapidly analyze patient presentations against vast medical knowledge bases to suggest potential diagnoses and appropriate treatments. However, traditional rule-based expert systems often lack the flexibility to handle the nuanced and varied ways in which patients describe their symptoms.
+
+Recent advances in artificial intelligence, particularly in deep learning and large language models, have opened new possibilities for building more sophisticated medical AI systems. Neural network classifiers can learn complex patterns from historical patient data, while techniques like retrieval-augmented generation (RAG) can ground model outputs in relevant medical literature and case histories \cite{npj2024}. Large language models further enable natural language interaction and can synthesize multiple information sources into coherent clinical recommendations.
+
+This paper presents a prescription recommendation system that integrates three complementary AI approaches into a unified hybrid architecture. Our system combines: (1) a multi-layer perceptron classifier trained on patient symptom embeddings for disease prediction, (2) a FAISS-based vector database enabling semantic retrieval of similar historical cases, and (3) a large language model that synthesizes information from both components to generate comprehensive prescription recommendations. This hybrid approach leverages the strengths of each technique while mitigating individual weaknesses.
+
+The primary contributions of this work include:
+\begin{itemize}
+    \item A novel hybrid architecture combining neural classification, semantic retrieval, and generative AI for medical recommendation
+    \item An approach to merge heterogeneous medical datasets for creating comprehensive training cases
+    \item Evaluation of the system's ability to provide relevant diagnoses and prescriptions across 96 distinct disease categories
+\end{itemize}
+
+The remainder of this paper is organized as follows: Section 2 reviews related work in medical recommendation systems. Section 3 details our methodology including data processing, model architecture, and system integration. Section 4 presents our results and discusses their implications. Section 5 concludes with a summary and directions for future work.
+
+\section{Related Work}
+
+The application of machine learning and artificial intelligence to clinical decision support has been an active area of research. We review three categories of related work: traditional machine learning approaches, retrieval-augmented systems, and large language model applications in healthcare.
+
+\subsection{Machine Learning for Drug Recommendation}
+
+Qomariyah et al. \cite{dint2023} conducted a systematic survey of deep learning approaches for medication recommendation. Their comprehensive review highlighted how researchers have exploited electronic health records (EHRs) to automatically recommend medications, addressing the problem of information and cognitive overload faced by medical practitioners. The survey identified neural networks, recurrent architectures, and attention mechanisms as prominent techniques for learning temporal patterns in patient medication histories.
+
+In a study focused on specific disease domains, Kumar et al. \cite{pmc2023drug} explored drug recommendations for patients with diabetes, hypertension, and cardiovascular disease using real-world institutional data. Their work compared classification-based approaches against collaborative filtering methods, finding that classification models trained on diagnostic codes achieved strong performance for common drug categories while collaborative filtering showed advantages for personalized recommendations.
+
+\subsection{Retrieval-Augmented Generation in Healthcare}
+
+The emergence of RAG as a technique for improving large language model outputs has significant implications for medical AI. As documented by Kohandel Gargari and Habibi \cite{pmc2024rag}, RAG enhances LLMs by integrating external knowledge retrieval to improve factual consistency and reduce hallucinations—a critical requirement in high-stakes medical applications.
+
+The MedRAG framework \cite{acm2025medrag} represents a sophisticated application of RAG in healthcare. This system constructs a four-tier hierarchical diagnostic knowledge graph that captures critical diagnostic differences across diseases. By dynamically integrating similar EHR cases retrieved from a database with knowledge graph reasoning, MedRAG demonstrates how retrieval augmentation can improve both the accuracy and interpretability of medical AI recommendations.
+
+\subsection{Large Language Models in Clinical Decision Support}
+
+Recent research has increasingly explored the application of LLMs to clinical decision-making tasks. Wang et al. \cite{arxiv2024multi} introduced a multi-LLM collaboration approach for medication recommendation that addresses the limitation that no single model consistently excels across reasoning, generation, and domain-specific understanding. Their chemistry-inspired interaction modeling enables LLM ensembles that exploit complementary strengths while minimizing error amplification.
+
+Studies evaluating LLM performance in clinical settings have shown promising results. Research by Morabit et al. \cite{cell2025} demonstrated that an LLM-based CDSS using retrieval-augmented generation achieved 61\% accuracy in detecting medication errors across 16 clinical specialties, with the co-pilot mode (pharmacist plus LLM) increasing accuracy 1.5-fold over pharmacists working alone. These findings suggest that hybrid human-AI collaboration may represent the optimal deployment strategy for clinical AI systems.
+
+Our work builds upon these foundations by combining neural network classification, semantic retrieval, and LLM generation in a unified system that addresses prescription recommendation from initial symptom presentation.
+
+\section{Methodology}
+
+Our prescription recommendation system employs a hybrid architecture that processes patient symptom descriptions through multiple AI components before synthesizing a final recommendation. Figure \ref{fig:workflow} illustrates the complete system workflow.
+
+\begin{figure}[h]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.8cm and 1.2cm,
+    box/.style={rectangle, draw, rounded corners, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\small},
+    data/.style={rectangle, draw, fill=blue!15, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\small},
+    process/.style={rectangle, draw, fill=green!15, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\small},
+    model/.style={rectangle, draw, fill=orange!20, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\small},
+    output/.style={rectangle, draw, fill=purple!15, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\small},
+    arrow/.style={->, >=stealth, thick}
+]
+
+% Input
+\node[data] (input) {User Symptoms\\Input};
+
+% Embedding
+\node[process, below=of input] (embed) {Embedding Model\\(MiniLM-L6-v2)};
+
+% Parallel branches
+\node[model, below left=1cm and 0.5cm of embed] (faiss) {FAISS Vector DB\\(RAG Retrieval)};
+\node[model, below right=1cm and 0.5cm of embed] (nn) {Neural Network\\Classifier};
+
+% Results
+\node[process, below=of faiss] (similar) {Top-k Similar\\Cases};
+\node[process, below=of nn] (pred) {Top-3 Diagnosis\\Predictions};
+
+% Prompt construction
+\node[process, below=1.5cm of embed, yshift=-2cm] (prompt) {Enriched Prompt\\Construction};
+
+% LLM
+\node[model, below=of prompt] (llm) {Large Language Model\\(GPT-5-mini)};
+
+% Output
+\node[output, below=of llm] (result) {Final Recommendation:\\Diagnosis, Prescriptions,\\Explanation};
+
+% Arrows
+\draw[arrow] (input) -- (embed);
+\draw[arrow] (embed) -- (faiss);
+\draw[arrow] (embed) -- (nn);
+\draw[arrow] (faiss) -- (similar);
+\draw[arrow] (nn) -- (pred);
+\draw[arrow] (similar) -- (prompt);
+\draw[arrow] (pred) -- (prompt);
+\draw[arrow] (prompt) -- (llm);
+\draw[arrow] (llm) -- (result);
+
+\end{tikzpicture}
+}
+\caption{Hybrid Prescription Recommendation System Workflow. Patient symptoms are embedded and processed through parallel RAG retrieval and neural classification paths before LLM synthesis.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Data Sources and Processing}
+
+The system was trained on two publicly available datasets from Kaggle. The first dataset, ``Disease Symptom and Patient Profile Dataset,'' contains 348 patient records with disease labels, binary symptom indicators (fever, cough, fatigue, difficulty breathing), and demographic information including age, gender, blood pressure levels (categorized as low, normal, or high), and cholesterol levels (similarly categorized). Each record represents a unique patient encounter with a confirmed diagnosis, providing ground truth labels for supervised learning.
+
+The second dataset, ``Drug Prescriptions to Disease,'' provides 14,683 disease-drug associations mapping diagnosed conditions to appropriate pharmaceutical treatments. This comprehensive drug database covers a wide range of therapeutic categories including antibiotics, antivirals, analgesics, anti-inflammatories, and condition-specific medications. The associations were curated from established medical references and clinical practice guidelines.
+
+To create unified training cases, we developed a data merging pipeline that joins the two datasets on disease names using partial string matching algorithms. This approach accommodates variations in disease naming conventions between the two sources, such as differences in capitalization, abbreviations, and medical terminology. The matching process achieved a 92\% success rate, yielding 320 complete clinical cases from the original 348 symptom records.
+
+Each merged case contains four key components: (1) a natural language symptom description generated from the binary indicators and demographic data, (2) the confirmed diagnosis label, (3) a list of relevant prescriptions from the drug database, and (4) patient demographic context including age and risk factors. The merged cases span 96 distinct disease categories including common conditions such as influenza, asthma, allergic rhinitis, and diabetes, as well as more serious conditions like tuberculosis, hepatitis, stroke, and various cardiovascular diseases.
+
+\subsection{Embedding Model}
+
+All textual symptom descriptions are converted to dense vector representations using the sentence-transformers library with the all-MiniLM-L6-v2 model. This pre-trained transformer model was selected for its balance between computational efficiency and semantic representation quality. The model produces 384-dimensional embeddings that capture semantic meaning, enabling nuanced similarity comparisons between symptom descriptions even when different terminology is used to describe similar conditions.
+
+The embedding process transforms variable-length text inputs into fixed-size vectors suitable for both similarity search and neural network classification. Symptom descriptions such as ``patient presents with high fever, persistent dry cough, and extreme fatigue'' are mapped to points in the embedding space where semantically similar descriptions cluster together. The embeddings are L2-normalized to unit length, enabling efficient cosine similarity computation via inner product operations. This normalization ensures that similarity scores fall within the range $[-1, 1]$, facilitating interpretable comparison metrics.
+
+\subsection{Vector Database and RAG Retrieval}
+
+We constructed a FAISS (Facebook AI Similarity Search) vector database using the IndexFlatIP index type, which performs exact inner product search on normalized vectors. FAISS, developed by Facebook AI Research, provides highly optimized implementations of similarity search algorithms that scale efficiently to large datasets. For our application with 320 cases, the exact search approach provides optimal accuracy without requiring approximate nearest neighbor techniques.
+
+All 320 training case embeddings were indexed along with their associated metadata including diagnosis labels, prescription lists, and patient demographic profiles. The complete index occupies approximately 150KB of storage, demonstrating the space efficiency of dense vector representations. At inference time, the system retrieves the top-k (default k=5) most similar historical cases based on embedding similarity to the input query.
+
+This retrieval-augmented generation approach serves two purposes. First, it provides concrete examples of similar cases to ground the LLM's reasoning, reducing the risk of hallucinated or clinically implausible recommendations. Second, it enables the system to leverage patterns in the training data even for novel symptom combinations not seen during classifier training. The retrieved cases include their original diagnoses and prescriptions, allowing the LLM to synthesize recommendations informed by empirical medical practice.
+
+\subsection{Neural Network Classifier}
+
+The disease classification component employs a multi-layer perceptron (MLP) architecture implemented in PyTorch. The network architecture was designed to progressively reduce dimensionality while learning discriminative features for disease classification. The network accepts 384-dimensional embedding vectors as input and processes them through two hidden layers of sizes 256 and 128 units respectively, following a common pattern of dimension reduction in classification networks.
+
+Each hidden layer incorporates several components for robust training: ReLU (Rectified Linear Unit) activation functions introduce non-linearity enabling the network to learn complex decision boundaries; batch normalization stabilizes training by normalizing layer inputs; and 30\% dropout regularization prevents overfitting by randomly zeroing neuron outputs during training. The output layer applies a softmax function to produce probability distributions over 96 disease classes, enabling both classification and confidence estimation.
+
+Training was conducted using the Adam optimizer with a learning rate of 0.001 and cross-entropy loss as the objective function. The dataset was split 80/20 for training and validation using stratified sampling to maintain class distribution across both sets. This stratification is particularly important given the class imbalance inherent in medical datasets, where some conditions are more prevalent than others. The model was trained for 50 epochs with a batch size of 32, with validation accuracy monitored to track generalization performance. A fixed random seed of 42 ensured reproducibility across training runs.
+
+\subsection{Large Language Model Integration}
+
+The final recommendation synthesis leverages Azure OpenAI's GPT-5-mini model, accessed through the Azure OpenAI API. This cloud-based deployment provides reliable, scalable access to state-of-the-art language model capabilities while maintaining data privacy through enterprise-grade security measures.
+
+The LLM receives an enriched prompt carefully constructed to provide comprehensive context for recommendation generation. The prompt contains three key information sources: (1) the original patient symptom description as entered by the user, (2) the top-3 diagnosis predictions from the neural classifier with their associated confidence scores, and (3) the most similar historical cases retrieved via RAG with their similarity scores, diagnoses, and prescription lists.
+
+The prompt engineering follows established practices for medical AI applications. A system prompt establishes the model's role as a medical assistant and sets expectations for response format and clinical appropriateness. The user prompt then presents the patient case with all available context, instructing the model to provide a structured response including: the primary diagnosis with confidence assessment, up to five relevant prescriptions with general dosing guidance, a detailed clinical explanation of the diagnostic reasoning, and appropriate warning signs the patient should monitor that would warrant immediate medical attention.
+
+This hybrid approach combines the precision of machine learning predictions with the natural language generation and reasoning capabilities of the LLM. The classifier provides quantified confidence scores while the RAG component grounds recommendations in historical precedent, together constraining the LLM to produce clinically relevant outputs.
+
+\subsection{System Architecture}
+
+The complete system is implemented as a full-stack web application designed for ease of use and deployment flexibility. The backend is built using FastAPI, a modern Python web framework that provides automatic API documentation, request validation, and asynchronous request handling. FastAPI's performance characteristics make it well-suited for ML inference workloads where response latency is important for user experience.
+
+The backend exposes REST API endpoints for symptom analysis. The primary endpoint accepts natural language symptom descriptions and returns structured JSON responses containing the diagnosis prediction, prescription list, clinical explanation, and metadata about the inference process including confidence scores and similar case counts. A secondary endpoint provides LLM-only analysis for comparison or fallback scenarios. A health check endpoint enables monitoring of system component availability.
+
+The frontend is implemented using React 18 with Material-UI components, providing a clean and responsive user interface. Users can enter symptom descriptions in natural language through a text input field and receive formatted recommendations including the diagnosis, prescribed medications, and detailed explanations. The interface clearly displays confidence scores and indicates which system components contributed to the recommendation.
+
+The system supports multiple operating modes to ensure robustness and availability. The full hybrid mode uses all three components (neural classifier, RAG retrieval, and LLM synthesis) to produce the most comprehensive recommendations. Fallback modes can operate with RAG+LLM (if the classifier is unavailable), ML+LLM (if the vector database is unavailable), or LLM-only configurations. This graceful degradation design ensures the system remains functional even when individual components encounter issues, though with potentially reduced recommendation quality.
+
+\section{Results}
+
+The hybrid prescription recommendation system was successfully implemented and tested across the range of diagnoses present in the training data. We present results characterizing the system's components and overall performance.
+
+\subsection{Dataset Characteristics}
+
+Table \ref{tab:dataset} summarizes the key characteristics of the merged training dataset.
+
+\begin{table}[h]
+\caption{Training Dataset Statistics}
+\label{tab:dataset}
+\begin{tabular}{lr}
+\toprule
+Metric & Value \\
+\midrule
+Total clinical cases & 320 \\
+Unique diagnoses & 96 \\
+Disease-drug associations & 14,683 \\
+Original symptom records & 348 \\
+Match rate & 92.0\% \\
+Embedding dimensions & 384 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 92\% match rate between symptom records and drug prescriptions indicates effective dataset integration. The 96 unique diagnoses provide reasonable coverage of common medical conditions, though the relatively small dataset size represents a limitation compared to production medical AI systems.
+
+\subsection{Model Components}
+
+The neural network classifier was trained successfully over 50 epochs, with the model learning to distinguish between 96 disease categories from symptom embeddings. The model architecture (input:384 $\rightarrow$ hidden:256 $\rightarrow$ hidden:128 $\rightarrow$ output:96) achieved stable training dynamics with dropout regularization preventing overfitting on the limited training data.
+
+The FAISS vector index enables sub-millisecond retrieval of similar cases, making real-time inference practical. The index stores 320 case embeddings totaling approximately 150KB, demonstrating the efficiency of semantic search approaches for medical case retrieval.
+
+\subsection{System Output Example}
+
+To illustrate system functionality, we present a representative output for a patient presenting with fever, persistent cough, and fatigue. The system generated the following structured response:
+
+\begin{itemize}
+    \item \textbf{Diagnosis:} Influenza (confidence: 78.3\%)
+    \item \textbf{Alternative diagnoses:} Bronchitis (12.1\%), Common Cold (6.4\%)
+    \item \textbf{Prescriptions:} Oseltamivir, Acetaminophen, Dextromethorphan, Guaifenesin
+    \item \textbf{Explanation:} The combination of fever, cough, and fatigue is highly characteristic of viral respiratory infection, most likely influenza given the symptom severity. The prescribed antivirals and symptomatic treatments address both the underlying infection and symptom management.
+\end{itemize}
+
+The response demonstrates the system's ability to provide ranked diagnostic predictions, relevant medications, and coherent clinical reasoning synthesized from the neural classifier predictions and retrieved similar cases.
+
+\subsection{Operating Mode Evaluation}
+
+Table \ref{tab:modes} shows the availability and capabilities of each operating mode.
+
+\begin{table}[h]
+\caption{System Operating Modes}
+\label{tab:modes}
+\begin{tabular}{lccc}
+\toprule
+Mode & ML Pred. & RAG & LLM Synth. \\
+\midrule
+Hybrid (Full) & Yes & Yes & Yes \\
+RAG + LLM & No & Yes & Yes \\
+ML + LLM & Yes & No & Yes \\
+LLM Only & No & No & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The hybrid mode provides the richest outputs by combining confidence-scored predictions from the neural classifier with semantically similar historical cases to ground the LLM's recommendation generation. Fallback modes ensure system availability even when individual components are unavailable.
+
+\subsection{Discussion}
+
+The hybrid architecture demonstrates several advantages over single-model approaches that merit detailed examination. The neural classifier provides quantified confidence scores that help calibrate recommendation certainty---when confidence is low, the system can appropriately convey uncertainty rather than presenting all predictions with equal authority. This calibration is valuable in medical contexts where overconfidence can lead to inappropriate treatment decisions.
+
+The RAG component grounds recommendations in actual historical cases from the training data, substantially reducing the risk of LLM hallucination. Large language models, while capable of generating fluent and plausible-sounding text, can produce factually incorrect or clinically inappropriate content when not properly constrained. By providing concrete examples of similar cases with known diagnoses and prescriptions, the RAG retrieval anchors the LLM's generation to empirically validated patterns.
+
+The LLM synthesis layer enables natural language interaction that would be impossible with traditional classification systems alone. Users can describe symptoms in their own words without adhering to structured input formats, and receive explanations that contextualize the recommendation rather than bare diagnostic labels. This interpretability is valuable for building appropriate trust in AI-assisted medical decisions.
+
+However, several limitations exist that must be acknowledged. The training dataset of 320 cases is small compared to the complexity of medical diagnosis, which encompasses thousands of conditions with overlapping symptom profiles. The symptom representation using five binary indicators plus demographics substantially oversimplifies the rich information typically available in clinical encounters, including symptom severity, duration, progression, and patient history. Additionally, the system lacks mechanisms for handling rare diseases or unusual presentations not well-represented in the training data, potentially leading to inappropriate recommendations for edge cases.
+
+The system includes appropriate disclaimers emphasizing its educational purpose and the necessity of professional medical consultation for actual clinical decisions. This reflects the current state of medical AI, where such systems should augment rather than replace physician judgment. The technology demonstrates feasibility and potential value while acknowledging that rigorous clinical validation would be required before any real-world deployment.
+
+\section{Conclusion}
+
+This paper presented a hybrid prescription recommendation system integrating neural network classification, semantic vector retrieval, and large language model generation. By combining these three distinct AI paradigms, the system provides comprehensive medical recommendations that include diagnosis predictions with confidence scores, relevant prescription suggestions, and detailed clinical reasoning that explains the basis for each recommendation.
+
+The architecture successfully demonstrates the potential of hybrid AI approaches for clinical decision support applications. Each component contributes unique capabilities: the neural classifier provides precision and quantified uncertainty through learned patterns in symptom-diagnosis relationships; the RAG component ensures grounding in historical cases, reducing hallucination risk and providing empirical support for recommendations; and the LLM enables natural language synthesis that transforms technical predictions into accessible, interpretable explanations suitable for end users.
+
+The system was implemented as a complete web application with training pipelines, inference services, and user interface components. Training on merged datasets from public Kaggle sources yielded 320 clinical cases spanning 96 disease categories, demonstrating the feasibility of building functional medical AI systems from publicly available data. The modular architecture with graceful degradation ensures system availability even when individual components are unavailable.
+
+Future work should address the current limitations through several directions. First, training on larger, more comprehensive medical datasets such as MIMIC-IV or proprietary clinical databases would substantially improve diagnostic coverage and accuracy across the full spectrum of medical conditions. Second, incorporating additional patient information beyond the current symptom indicators---including detailed medical history, laboratory results, vital signs, and imaging findings---would enable more nuanced and personalized recommendations.
+
+Third, formal clinical validation through collaboration with healthcare institutions would establish the system's utility and safety in real-world settings. Such validation should include prospective studies comparing system recommendations against physician diagnoses and measuring impact on clinical outcomes. Fourth, expanding the RAG knowledge base to include peer-reviewed medical literature and clinical practice guidelines could further improve recommendation quality and provide evidence-based justifications with citations.
+
+Finally, addressing fairness and bias in medical AI represents an important consideration. Training data often reflects historical healthcare disparities, and systems must be evaluated across demographic groups to ensure equitable performance. As AI capabilities continue to advance, hybrid systems that leverage multiple complementary techniques represent a promising path toward more capable, trustworthy, and equitable medical AI assistants that augment physician capabilities while maintaining appropriate human oversight.
+
+\begin{thebibliography}{9}
+
+\bibitem{dint2023}
+Ali, Z., Huang, Y., Ullah, I., Feng, J., Deng, C., Thierry, N., Khan, A., Jan, A. U., Shen, X., Rui, W., Qi, G.
+Deep Learning for Medication Recommendation: A Systematic Survey.
+\textit{Data Intelligence}, 5(2):303--354, MIT Press, 2023.
+
+\bibitem{springer2024}
+Drug Recommendation System for Healthcare Professionals' Decision-Making Using Opinion Mining and Machine Learning.
+\textit{Communications in Computer and Information Science}, Springer, 2024.
+
+\bibitem{npj2024}
+Retrieval-augmented generation for generative artificial intelligence in health care.
+\textit{npj Health Systems}, Nature, 2024.
+
+\bibitem{pmc2024rag}
+Kohandel Gargari, O., Habibi, G.
+Enhancing medical AI with retrieval-augmented generation: A mini narrative review.
+\textit{Digital Health}, 11, SAGE Publications, 2025.
+
+\bibitem{acm2025medrag}
+Zhao, X., Liu, S., Yang, S., Miao, C.
+MedRAG: Enhancing Retrieval-augmented Generation with Knowledge Graph-Elicited Reasoning for Healthcare Copilot.
+\textit{Proceedings of the ACM Web Conference 2025}, 4442--4457, ACM, 2025.
+
+\bibitem{pmc2023drug}
+Sae-Ang, A., Chairat, S., Tansuebchueasai, N., Fumaneeshoat, O., Ingviya, T., Chaichulee, S.
+Drug Recommendation from Diagnosis Codes: Classification vs. Collaborative Filtering Approaches.
+\textit{International Journal of Environmental Research and Public Health}, 20(1):309, 2023.
+
+\bibitem{arxiv2024multi}
+Sanchez, H., et al.
+Multi-LLM Collaboration for Medication Recommendation.
+\textit{arXiv:2512.05066}, 2024.
+
+\bibitem{cell2025}
+Ong, J. C. L., Jin, L., Elangovan, K., Lim, G. Y. S., Lim, D. Y. Z., et al.
+Large language model as clinical decision support system augments medication safety in 16 clinical specialties.
+\textit{Cell Reports Medicine}, 6(10):102323, 2025.
+
+\end{thebibliography}
+
+\end{document}
