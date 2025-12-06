@@ -28,7 +28,10 @@
 }
 
 \begin{abstract}
-Clinical decision support systems have become increasingly important in modern healthcare to assist medical professionals with diagnosis and prescription decisions. This paper presents a hybrid prescription recommendation system that combines three distinct artificial intelligence approaches: a neural network classifier for disease prediction, a semantic vector database using FAISS for retrieval-augmented generation, and a large language model for natural language synthesis of recommendations. The system was trained on publicly available healthcare datasets comprising 348 patient symptom records and 14,683 disease-drug associations, yielding 320 merged clinical cases spanning 96 distinct diagnoses. Our hybrid approach demonstrates the effectiveness of combining traditional machine learning with modern generative AI techniques to provide comprehensive medical recommendations that include diagnosis predictions with confidence scores, relevant medication suggestions, and detailed clinical reasoning.
+Clinical decision support systems have become increasingly important in modern healthcare to assist medical professionals with diagnosis and prescription decisions. 
+This paper presents a hybrid prescription recommendation system that combines three distinct artificial intelligence approaches: a neural network classifier for disease prediction, a semantic vector database using FAISS for retrieval-augmented generation, and a large language model (LLM) for natural language synthesis of recommendations. 
+The system was trained on publicly available healthcare datasets comprising 348 patient symptom records and 14,683 disease-drug associations, yielding 320 merged clinical cases spanning 96 distinct diagnoses. 
+Our hybrid approach demonstrates the effectiveness of combining traditional machine learning with modern generative AI techniques to provide comprehensive medical recommendations that include diagnosis predictions with confidence scores, relevant medication suggestions, and detailed clinical reasoning.
 \end{abstract}
 
 \keywords{clinical decision support, prescription recommendation, neural networks, retrieval-augmented generation, large language models, healthcare AI}
@@ -37,11 +40,19 @@ Clinical decision support systems have become increasingly important in modern h
 
 \section{Introduction}
 
-The complexity of modern medicine presents significant challenges for healthcare professionals in making timely and accurate diagnostic and prescriptive decisions. With thousands of possible diseases and an ever-expanding pharmacopeia, physicians face cognitive overload when attempting to synthesize patient symptoms with appropriate treatments \cite{dint2023}. This challenge is further compounded by the shortage of healthcare providers relative to the growing population requiring medical attention \cite{springer2024}.
+The complexity of modern medicine presents significant challenges for healthcare professionals in making timely and accurate diagnostic and prescriptive decisions. With thousands of possible diseases and an ever-expanding pharmaceutical manual, physicians face challenges when attempting to synthesize patient symptoms with appropriate treatments \cite{dint2023}. This challenge is further compounded by the shortage of healthcare providers relative to the growing population requiring medical attention \cite{springer2024}.
 
-Intelligent clinical decision support systems (CDSS) offer a promising solution to augment physician decision-making capabilities. These systems can rapidly analyze patient presentations against vast medical knowledge bases to suggest potential diagnoses and appropriate treatments. However, traditional rule-based expert systems often lack the flexibility to handle the nuanced and varied ways in which patients describe their symptoms.
+Intelligent clinical decision support systems (CDSS) can help strengthen a physician's ability to make informed decisions. 
 
-Recent advances in artificial intelligence, particularly in deep learning and large language models, have opened new possibilities for building more sophisticated medical AI systems. Neural network classifiers can learn complex patterns from historical patient data, while techniques like retrieval-augmented generation (RAG) can ground model outputs in relevant medical literature and case histories \cite{npj2024}. Large language models further enable natural language interaction and can synthesize multiple information sources into coherent clinical recommendations.
+These systems can quickly compare a patient's symptoms with large medical knowledge bases to suggest potential diagnoses and appropriate treatments. 
+
+But, traditional rule-based expert systems often fall short because they can't adapt to the subtle ways patients describe their symptoms and how they're feeling.
+
+Recent advances in artificial intelligence, especially deep learning and LLMs, have opened new possibilities for building more advanced healthcare AI systems. 
+
+Neural network classifiers can learn complex patterns from historical patient data, while techniques like retrieval-augmented generation (RAG) can ground model outputs in relevant medical literature and case histories \cite{npj2024}. 
+
+LLMs further enable natural language interaction and can synthesize multiple information sources into coherent clinical recommendations.
 
 This paper presents a prescription recommendation system that integrates three complementary AI approaches into a unified hybrid architecture. Our system combines: (1) a multi-layer perceptron classifier trained on patient symptom embeddings for disease prediction, (2) a FAISS-based vector database enabling semantic retrieval of similar historical cases, and (3) a large language model that synthesizes information from both components to generate comprehensive prescription recommendations. This hybrid approach leverages the strengths of each technique while mitigating individual weaknesses.
 
@@ -52,35 +63,55 @@ The primary contributions of this work include:
     \item Evaluation of the system's ability to provide relevant diagnoses and prescriptions across 96 distinct disease categories
 \end{itemize}
 
-The remainder of this paper is organized as follows: Section 2 reviews related work in medical recommendation systems. Section 3 details our methodology including data processing, model architecture, and system integration. Section 4 presents our results and discusses their implications. Section 5 concludes with a summary and directions for future work.
+The remainder of this paper is organized as follows: 
+Section 2 reviews related work in medical recommendation systems. 
+Section 3 details our methodology including data processing, model architecture, and system integration. 
+
+Section 4 presents our results and discusses their implications. 
+
+Section 5 concludes with a summary and directions for future work.
 
 \section{Related Work}
+ß
+The application of machine learning and artificial intelligence to clinical decision support has been an active area of research. 
 
-The application of machine learning and artificial intelligence to clinical decision support has been an active area of research. We review three categories of related work: traditional machine learning approaches, retrieval-augmented systems, and large language model applications in healthcare.
+We review three categories of related work: traditional machine learning approaches, retrieval-augmented systems, and large language model applications in healthcare.
 
 \subsection{Machine Learning for Drug Recommendation}
 
-Qomariyah et al. \cite{dint2023} conducted a systematic survey of deep learning approaches for medication recommendation. Their comprehensive review highlighted how researchers have exploited electronic health records (EHRs) to automatically recommend medications, addressing the problem of information and cognitive overload faced by medical practitioners. The survey identified neural networks, recurrent architectures, and attention mechanisms as prominent techniques for learning temporal patterns in patient medication histories.
+Qomariyah et al. \cite{dint2023} conducted a systematic survey of deep learning approaches for medication recommendation. 
 
-In a study focused on specific disease domains, Kumar et al. \cite{pmc2023drug} explored drug recommendations for patients with diabetes, hypertension, and cardiovascular disease using real-world institutional data. Their work compared classification-based approaches against collaborative filtering methods, finding that classification models trained on diagnostic codes achieved strong performance for common drug categories while collaborative filtering showed advantages for personalized recommendations.
+Their comprehensive review highlighted how researchers have exploited electronic health records (EHRs) to automatically recommend medications, addressing the problem of information and cognitive overload faced by medical practitioners. 
+
+The survey identified neural networks, recurrent architectures, and attention mechanisms as prominent techniques for learning temporal patterns in patient medication histories.
+
+In a study focused on specific disease domains, Kumar et al. \cite{pmc2023drug} explored drug recommendations for patients with diabetes, hypertension, and cardiovascular disease using real-world institutional data. 
+
+Their work compared classification-based approaches against collaborative filtering methods, finding that classification models trained on diagnostic codes achieved strong performance for common drug categories while collaborative filtering showed advantages for personalized recommendations.
 
 \subsection{Retrieval-Augmented Generation in Healthcare}
 
-The emergence of RAG as a technique for improving large language model outputs has significant implications for medical AI. As documented by Kohandel Gargari and Habibi \cite{pmc2024rag}, RAG enhances LLMs by integrating external knowledge retrieval to improve factual consistency and reduce hallucinations—a critical requirement in high-stakes medical applications.
+The emergence of RAG as a technique for improving large language model outputs has significant implications for medical AI. As documented by Kohandel Gargari and Habibi \cite{pmc2024rag}, RAG enhances LLMs by integrating external knowledge retrieval to improve factual consistency and reduce hallucinations. This is a critical requirement in medical applications.
 
-The MedRAG framework \cite{acm2025medrag} represents a sophisticated application of RAG in healthcare. This system constructs a four-tier hierarchical diagnostic knowledge graph that captures critical diagnostic differences across diseases. By dynamically integrating similar EHR cases retrieved from a database with knowledge graph reasoning, MedRAG demonstrates how retrieval augmentation can improve both the accuracy and interpretability of medical AI recommendations.
+The MedRAG framework \cite{acm2025medrag} represents a sophisticated application of RAG in healthcare. This system constructs a four-tier hierarchical diagnostic knowledge graph that captures critical diagnostic differences across diseases. By integrating similar EHR cases retrieved from a database with knowledge graph reasoning, MedRAG demonstrates how retrieval augmentation can improve the accuracy of medical AI recommendations.
 
 \subsection{Large Language Models in Clinical Decision Support}
 
-Recent research has increasingly explored the application of LLMs to clinical decision-making tasks. Wang et al. \cite{arxiv2024multi} introduced a multi-LLM collaboration approach for medication recommendation that addresses the limitation that no single model consistently excels across reasoning, generation, and domain-specific understanding. Their chemistry-inspired interaction modeling enables LLM ensembles that exploit complementary strengths while minimizing error amplification.
+Recent research has  explored the application of LLMs to clinical decision-making tasks. Wang et al. \cite{arxiv2024multi} introduced a multi-LLM collaboration approach for medication recommendation that addresses the limitation that no single model consistently excels across reasoning, generation, and domain-specific understanding. 
 
-Studies evaluating LLM performance in clinical settings have shown promising results. Research by Morabit et al. \cite{cell2025} demonstrated that an LLM-based CDSS using retrieval-augmented generation achieved 61\% accuracy in detecting medication errors across 16 clinical specialties, with the co-pilot mode (pharmacist plus LLM) increasing accuracy 1.5-fold over pharmacists working alone. These findings suggest that hybrid human-AI collaboration may represent the optimal deployment strategy for clinical AI systems.
+Their chemistry-inspired interaction modeling enables LLM ensembles that exploit complementary strengths while minimizing error amplification.
 
-Our work builds upon these foundations by combining neural network classification, semantic retrieval, and LLM generation in a unified system that addresses prescription recommendation from initial symptom presentation.
+Studies evaluating LLM performance in clinical settings have shown promising results. Research by Morabit et al. \cite{cell2025} demonstrated that an LLM-based CDSS using retrieval-augmented generation achieved 61\% accuracy in detecting medication errors across 16 clinical specialties, with the co-pilot mode (pharmacist plus LLM) increasing accuracy 1.5-fold over pharmacists working alone. 
+
+These findings suggest that hybrid human-AI collaboration may represent the best deployment strategy for clinical AI systems.
+
+Our work builds upon these foundations by combining neural network classification, semantic retrieval, and LLM generation in a unified system that addresses prescription recommendation from the first few symptoms prompted.
 
 \section{Methodology}
 
-Our prescription recommendation system employs a hybrid architecture that processes patient symptom descriptions through multiple AI components before synthesizing a final recommendation. Figure \ref{fig:workflow} illustrates the complete system workflow.
+Our prescription recommendation system employs a hybrid architecture that processes patient symptom descriptions through multiple AI components before synthesizing a final recommendation. 
+
+Figure \ref{fig:workflow} illustrates the complete system workflow.
 
 \begin{figure}[h]
 \centering
@@ -137,19 +168,43 @@ Our prescription recommendation system employs a hybrid architecture that proces
 
 \subsection{Data Sources and Processing}
 
-The system was trained on two publicly available datasets from Kaggle. The first dataset, ``Disease Symptom and Patient Profile Dataset,'' contains 348 patient records with disease labels, binary symptom indicators (fever, cough, fatigue, difficulty breathing), and demographic information including age, gender, blood pressure levels (categorized as low, normal, or high), and cholesterol levels (similarly categorized). Each record represents a unique patient encounter with a confirmed diagnosis, providing ground truth labels for supervised learning.
+The system was trained on two publicly available datasets from Kaggle. 
 
-The second dataset, ``Drug Prescriptions to Disease,'' provides 14,683 disease-drug associations mapping diagnosed conditions to appropriate pharmaceutical treatments. This comprehensive drug database covers a wide range of therapeutic categories including antibiotics, antivirals, analgesics, anti-inflammatories, and condition-specific medications. The associations were curated from established medical references and clinical practice guidelines.
+The first dataset, ``Disease Symptom and Patient Profile Dataset,'' contains 348 patient records with disease labels, binary symptom indicators (fever, cough, fatigue, difficulty breathing), and demographic information including age, gender, blood pressure levels (categorized as low, normal, or high), and cholesterol levels (similarly categorized). 
 
-To create unified training cases, we developed a data merging pipeline that joins the two datasets on disease names using partial string matching algorithms. This approach accommodates variations in disease naming conventions between the two sources, such as differences in capitalization, abbreviations, and medical terminology. The matching process achieved a 92\% success rate, yielding 320 complete clinical cases from the original 348 symptom records.
+Each record represents a unique patient encounter with a confirmed diagnosis, providing ground truth labels for supervised learning.
 
-Each merged case contains four key components: (1) a natural language symptom description generated from the binary indicators and demographic data, (2) the confirmed diagnosis label, (3) a list of relevant prescriptions from the drug database, and (4) patient demographic context including age and risk factors. The merged cases span 96 distinct disease categories including common conditions such as influenza, asthma, allergic rhinitis, and diabetes, as well as more serious conditions like tuberculosis, hepatitis, stroke, and various cardiovascular diseases.
+The second dataset, ``Drug Prescriptions to Disease,'' provides 14,683 disease-drug associations mapping diagnosed conditions to appropriate pharmaceutical treatments. 
+
+This comprehensive drug database covers a wide range of therapeutic categories including antibiotics, antivirals, analgesics, anti-inflammatories, and condition-specific medications. 
+
+The associations were curated from established medical references and clinical practice guidelines.
+
+To create unified training cases, we developed a data merging pipeline that joins the two datasets on disease names using partial string matching algorithms. 
+
+This approach accommodates variations in disease naming conventions between the two sources, such as differences in capitalization, abbreviations, and medical terminology.
+
+The matching process achieved a 92\% success rate, yielding 320 complete clinical cases from the original 348 symptom records.
+
+Each merged case contains four key components: (1) a natural language symptom description generated from the binary indicators and demographic data, (2) the confirmed diagnosis label, (3) a list of relevant prescriptions from the drug database, and (4) patient demographic context including age and risk factors. 
+
+The merged cases span 96 distinct disease categories including common conditions such as influenza, asthma, allergic rhinitis, and diabetes, as well as more serious conditions like tuberculosis, hepatitis, stroke, and various cardiovascular diseases.
 
 \subsection{Embedding Model}
 
-All textual symptom descriptions are converted to dense vector representations using the sentence-transformers library with the all-MiniLM-L6-v2 model. This pre-trained transformer model was selected for its balance between computational efficiency and semantic representation quality. The model produces 384-dimensional embeddings that capture semantic meaning, enabling nuanced similarity comparisons between symptom descriptions even when different terminology is used to describe similar conditions.
+All symptom descriptions are converted to dense vector representations using the sentence-transformers library with the all-MiniLM-L6-v2 model. 
 
-The embedding process transforms variable-length text inputs into fixed-size vectors suitable for both similarity search and neural network classification. Symptom descriptions such as ``patient presents with high fever, persistent dry cough, and extreme fatigue'' are mapped to points in the embedding space where semantically similar descriptions cluster together. The embeddings are L2-normalized to unit length, enabling efficient cosine similarity computation via inner product operations. This normalization ensures that similarity scores fall within the range $[-1, 1]$, facilitating interpretable comparison metrics.
+This pre-trained transformer model was selected for its balance between efficiency and semantic representation quality. 
+
+The model produces 384-dimensional embeddings that capture semantic meaning, enabling nuanced similarity comparisons between symptom descriptions even when different terminology is used to describe similar conditions.
+
+The embedding process transforms variable-length text inputs into fixed-size vectors suitable for both similarity search and neural network classification. 
+
+Symptom descriptions such as ``patient presents with high fever, persistent dry cough, and extreme fatigue'' are mapped to points in the embedding space where semantically similar descriptions cluster together. 
+
+The embeddings are L2-normalized to unit length, enabling efficient cosine similarity computation via inner product operations. 
+
+This normalization ensures that similarity scores fall within the range $[-1, 1]$, facilitating interpretable comparison metrics.
 
 \subsection{Vector Database and RAG Retrieval}
 
