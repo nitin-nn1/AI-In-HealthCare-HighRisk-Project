@@ -10,3 +10,4 @@ physionet.org/
 .vscode/**
 **/.env
 **/.claude
+.DS_Store
